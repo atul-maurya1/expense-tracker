@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
       try {
         const months = PRESETS[preset].months
         const endDate = format(endOfMonth(new Date()), 'yyyy-MM-dd')
-        const startDate = format(startOfMonth(subMonths(new Date(), months || 1)), 'yyyy-MM-dd')
+        const startDate = format(startOfMonth(subMonths(new Date(), months)), 'yyyy-MM-dd')
         const res = await api.get('/analytics/analytics', { params: { startDate, endDate } })
         setData(res.data.data || res.data)
       } catch (err) {
@@ -43,7 +43,8 @@ export default function AnalyticsPage() {
     fetchAnalytics()
   }, [preset])
 
-  const topCategories = data?.categoryBreakdown?.slice(0, 5) || []
+  const categoryList = data?.categoryBreakdown || data?.categoryDistribution || []
+  const topCategories = categoryList.slice(0, 5)
 
   return (
     <div className="space-y-6 fade-in">
@@ -77,7 +78,7 @@ export default function AnalyticsPage() {
       {/* Charts 2x2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <MonthlyChart data={data?.monthlyData || []} loading={loading} currency={currency} />
-        <CategoryChart data={data?.categoryBreakdown || []} loading={loading} currency={currency} />
+        <CategoryChart data={categoryList} loading={loading} currency={currency} />
         <SavingsTrendChart data={data?.savingsTrend || []} loading={loading} currency={currency} />
 
         {/* Top Categories */}
@@ -96,7 +97,9 @@ export default function AnalyticsPage() {
               {topCategories.map((cat, i) => {
                 const color = getCategoryColor(cat.category || cat.name)
                 const total = data?.totalExpenses || 1
-                const pct = ((cat.total || cat.amount || 0) / total * 100).toFixed(1)
+                const pct = cat.percentage != null
+                  ? Number(cat.percentage).toFixed(1)
+                  : (((cat.total || cat.amount || 0) / total) * 100).toFixed(1)
                 return (
                   <li key={i} className="flex items-center gap-3">
                     <span className="text-xs font-bold text-slate-400 w-4">{i + 1}</span>
@@ -106,7 +109,7 @@ export default function AnalyticsPage() {
                         <span className="text-slate-500">{formatCurrency(cat.total || cat.amount || 0, currency)}</span>
                       </div>
                       <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full">
-                        <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
+                        <div className="h-1.5 rounded-full" style={{ width: `${Math.min(Math.max(Number(pct) || 0, 0), 100)}%`, backgroundColor: color }} />
                       </div>
                     </div>
                     <span className="text-xs text-slate-400 w-10 text-right">{pct}%</span>

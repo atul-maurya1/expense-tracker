@@ -103,18 +103,9 @@ export default function Sidebar({ isOpen, onClose }) {
           </ul>
         </nav>
 
-        {/* Pro Card */}
+       
         <div className="px-3 pb-3">
-          <div className="rounded-xl bg-gradient-to-br from-primary-500 to-purple-600 p-4 text-white mb-3">
-            <div className="flex items-center gap-2 mb-1">
-              <Zap className="w-4 h-4" />
-              <span className="text-sm font-semibold">Upgrade to Pro</span>
-            </div>
-            <p className="text-xs text-primary-100 mb-3">Unlock advanced analytics & unlimited budgets</p>
-            <button className="w-full bg-white text-primary-600 text-xs font-semibold py-1.5 rounded-lg hover:bg-primary-50 transition-colors">
-              Get Pro
-            </button>
-          </div>
+        
 
           {/* User info */}
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">

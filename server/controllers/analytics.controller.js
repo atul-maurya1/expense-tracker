@@ -196,7 +196,11 @@ const getAnalytics = asyncHandler(async (req, res) => {
   const { startDate, endDate } = req.query;
 
   const dateFilter = {};
-  if (startDate) dateFilter.$gte = new Date(startDate);
+  if (startDate) {
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+    dateFilter.$gte = start;
+  }
   if (endDate) {
     const end = new Date(endDate);
     end.setHours(23, 59, 59, 999);
@@ -281,7 +285,9 @@ const getAnalytics = asyncHandler(async (req, res) => {
   const totalCatAmount = categoryRaw.reduce((s, c) => s + c.amount, 0);
   const categoryDistribution = categoryRaw.map((c) => ({
     category: c._id,
+    name: c._id,
     amount: c.amount,
+    total: c.amount,
     percentage: totalCatAmount > 0 ? parseFloat(((c.amount / totalCatAmount) * 100).toFixed(2)) : 0,
   }));
 
@@ -318,6 +324,7 @@ const getAnalytics = asyncHandler(async (req, res) => {
     topCategory,
     monthlyData,
     categoryDistribution,
+    categoryBreakdown: categoryDistribution,
     spendingTrend,
     savingsTrend,
   }).send(res);

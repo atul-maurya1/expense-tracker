@@ -15,6 +15,15 @@ const CustomTooltip = ({ active, payload, label, currency }) => {
 }
 
 export default function MonthlyChart({ data = [], loading, currency = 'INR' }) {
+  if (loading) {
+    return (
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+        <h3 className="text-base font-semibold text-slate-700 dark:text-slate-300 mb-4">Monthly Overview</h3>
+        <div className="h-60 skeleton rounded-xl" />
+      </div>
+    )
+  }
+
   return (
     <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
       <h3 className="text-base font-semibold text-slate-700 dark:text-slate-300 mb-4">Monthly Overview</h3>
